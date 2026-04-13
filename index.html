@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Quarterly tax estimator for freelancers and 1099 contractors. Calculate federal, self-employment, and state taxes instantly. Privacy-first: everything calculated on your device.">
+    <meta name="theme-color" content="#0d1117">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1117'/%3E%3Ctext x='96' y='120' font-size='100' font-weight='bold' text-anchor='middle' fill='%23c4a882' font-family='serif'%3E$%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1117'/%3E%3Ctext x='96' y='120' font-size='100' font-weight='weight' text-anchor='middle' fill='%23c4a882' font-family='serif'%3E$%3C/text%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>1099 Tax Estimator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0d1117;
+            --bg-card: #161b22;
+            --accent: #c4a882;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --success: #3fb950;
+            --error: #f85149;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--bg-dark);
+        }
+
+        .logo-text h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .info-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background-color: var(--bg-card);
+            border-color: var(--accent);
+        }
+
+        /* Main Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            flex: 1;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(196, 168, 130, 0.1);
+        }
+
+        input[type="number"]::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Income Type Toggle */
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+            background-color: var(--bg-dark);
+            padding: 4px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            background-color: transparent;
+            color: var(--text-secondary);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background-color: var(--bg-card);
+            color: var(--accent);
+            border-color: var(--border);
+        }
+
+        /* Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 500px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .summary-item {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .summary-item-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .summary-item-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .summary-item-value.large {
+            font-size: 32px;
+        }
+
+        .summary-item.total {
+            grid-column: 1 / -1;
+            background-color: rgba(196, 168, 130, 0.1);
+            border-color: var(--accent);
+        }
+
+        /* Quarterly Schedule */
+        .schedule {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .schedule {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .quarter {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .quarter-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .quarter-date {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .quarter-amount {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        /* Onboarding Overlay */
+        .onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .onboarding-overlay.hidden {
+            display: none;
+        }
+
+        .onboarding-content {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .onboarding-icon {
+            width: 80px;
+            height: 80px;
+            background-color: var(--accent);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--bg-dark);
+            margin: 0 auto 24px;
+        }
+
+        .onboarding-content h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .onboarding-content p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.7;
+        }
+
+        .onboarding-cta {
+            background-color: var(--accent);
+            color: var(--bg-dark);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .onboarding-cta:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Utility */
+        .currency {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 700;
+        }
+
+        .effective-rate {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">$</div>
+                <div class="logo-text">
+                    <h1>1099 Tax Estimator</h1>
+                    <p>Quarterly tax planning for freelancers</p>
+                </div>
+            </div>
+            <button class="info-btn" id="infoBtn">ℹ Info</button>
+        </header>
+
+        <div class="grid">
+            <!-- Income Card -->
+            <div class="card">
+                <div class="card-title">Income</div>
+
+                <div class="toggle-group">
+                    <button class="toggle-btn active" data-type="monthly">Monthly</button>
+                    <button class="toggle-btn" data-type="annual">Annual</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Gross Revenue</label>
+                    <input type="number" id="grossIncome" placeholder="Enter income amount" min="0" step="0.01">
+                </div>
+            </div>
+
+            <!-- Expenses Card -->
+            <div class="card">
+                <div class="card-title">Expenses</div>
+
+                <div class="form-group">
+                    <label>Annual Business Expenses</label>
+                    <input type="number" id="expenses" placeholder="Deductible expenses (annual)" min="0" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>State Tax</label>
+                    <div class="input-wrapper">
+                        <select id="stateSelect">
+                            <option value="flat">Flat Rate...</option>
+                            <option value="0">No State Tax</option>
+                            <option value="3.5">AL - 3.5%</option>
+                            <option value="0">AK - 0%</option>
+                            <option value="2.55">AZ - 2.55%</option>
+                            <option value="1.5">AR - 1.5%</option>
+                            <option value="9.3">CA - 9.3%</option>
+                            <option value="4.63">CO - 4.63%</option>
+                            <option value="4.5">CT - 4.5%</option>
+                            <option value="5.75">DE - 5.75%</option>
+                            <option value="5.75">FL - 0%</option>
+                            <option value="5.75">GA - 5.75%</option>
+                            <option value="0">HI - 0%</option>
+                            <option value="5.8">ID - 5.8%</option>
+                            <option value="4.95">IL - 4.95%</option>
+                            <option value="3.23">IN - 3.23%</option>
+                            <option value="5.7">IA - 5.7%</option>
+                            <option value="5.7">KS - 5.7%</option>
+                            <option value="5">KY - 5%</option>
+                            <option value="4.25">LA - 4.25%</option>
+                            <option value="5.75">ME - 5.75%</option>
+                            <option value="5.75">MD - 5.75%</option>
+                            <option value="5.05">MA - 5.05%</option>
+                            <option value="4.25">MI - 4.25%</option>
+                            <option value="9.85">MN - 9.85%</option>
+                            <option value="5">MS - 5%</option>
+                            <option value="5.3">MO - 5.3%</option>
+                            <option value="6.84">MT - 6.84%</option>
+                            <option value="6.84">NE - 6.84%</option>
+                            <option value="0">NV - 0%</option>
+                            <option value="5">NH - 5%</option>
+                            <option value="6.37">NJ - 6.37%</option>
+                            <option value="5.9">NM - 5.9%</option>
+                            <option value="6.85">NY - 6.85%</option>
+                            <option value="4.99">NC - 4.99%</option>
+                            <option value="2.9">ND - 2.9%</option>
+                            <option value="3.99">OH - 3.99%</option>
+                            <option value="5.75">OK - 5.75%</option>
+                            <option value="9.9">OR - 9.9%</option>
+                            <option value="6.5">PA - 6.5%</option>
+                            <option value="6.6">RI - 6.6%</option>
+                            <option value="7">SC - 7%</option>
+                            <option value="4.2">SD - 0%</option>
+                            <option value="5.75">TN - 0%</option>
+                            <option value="5.75">TX - 0%</option>
+                            <option value="4.95">UT - 4.95%</option>
+                            <option value="6.37">VT - 6.37%</option>
+                            <option value="5.75">VA - 5.75%</option>
+                            <option value="0">WA - 0%</option>
+                            <option value="6.5">WV - 6.5%</option>
+                            <option value="7.65">WI - 7.65%</option>
+                            <option value="0">WY - 0%</option>
+                            <option value="0">DC - 0%</option>
+                        </select>
+                        <input type="number" id="stateRate" placeholder="Rate %" min="0" max="100" step="0.01" style="width: 80px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="card">
+            <div class="card-title">Tax Summary</div>
+
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-item-label">Gross Income</div>
+                    <div class="summary-item-value">$<span id="summaryGross">0</span></div>
+                </div>
+
+                <div class="summary-item">
+                    <div class="summary-item-label">Business Expenses</div>
+                    <div class="summary-item-value">$<span id="summaryExpenses">0</span></div>
+                </div>
+
+                <div class="summary-item">
+                    <div class="summary-item-label">Taxable Income</div>
+                    <div class="summary-item-value">$<span id="summaryTaxable">0</span></div>
+                </div>
+
+                <div class="summary-item">
+                    <div class="summary-item-label">Federal Income Tax</div>
+                    <div class="summary-item-value">$<span id="summaryFederal">0</span></div>
+                </div>
+
+                <div class="summary-item">
+                    <div class="summary-item-label">Self-Employment Tax</div>
+                    <div class="summary-item-value">$<span id="summarySE">0</span></div>
+                </div>
+
+                <div class="summary-item">
+                    <div class="summary-item-label">State Income Tax</div>
+                    <div class="summary-item-value">$<span id="summaryState">0</span></div>
+                </div>
+
+                <div class="summary-item total">
+                    <div class="summary-item-label">Total Tax Liability</div>
+                    <div class="summary-item-value large">$<span id="summaryTotal">0</span></div>
+                    <div class="effective-rate">Effective Rate: <span id="effectiveRate">0</span>%</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <div class="card-title" style="margin-bottom: 16px;">Quarterly Tax Payments</div>
+                <div class="schedule" id="schedule">
+                    <div class="quarter">
+                        <div class="quarter-label">Q1</div>
+                        <div class="quarter-date">Jan 15</div>
+                        <div class="quarter-amount">$<span class="quarter-payment">0</span></div>
+                    </div>
+                    <div class="quarter">
+                        <div class="quarter-label">Q2</div>
+                        <div class="quarter-date">Apr 15</div>
+                        <div class="quarter-amount">$<span class="quarter-payment">0</span></div>
+                    </div>
+                    <div class="quarter">
+                        <div class="quarter-label">Q3</div>
+                        <div class="quarter-date">Jun 15</div>
+                        <div class="quarter-amount">$<span class="quarter-payment">0</span></div>
+                    </div>
+                    <div class="quarter">
+                        <div class="quarter-label">Q4</div>
+                        <div class="quarter-date">Sep 15</div>
+                        <div class="quarter-amount">$<span class="quarter-payment">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Everything calculated locally. No data stored. No bank connection. Privacy-first tax estimation.</p>
+    </footer>
+
+    <!-- Onboarding Overlay -->
+    <div class="onboarding-overlay" id="onboardingOverlay">
+        <div class="onboarding-content">
+            <div class="onboarding-icon">$</div>
+            <h2>1099 Tax Estimator</h2>
+            <p>Quarterly tax estimator for freelancers and 1099 contractors. Enter your income and expenses — see your estimated federal, self-employment, and state taxes instantly. No bank connection. No personal data stored. Privacy-first: everything calculated on your device.</p>
+            <button class="onboarding-cta" id="onboardingCTA">Get Started</button>
+        </div>
+    </div>
+
+    <script>
+        // 2024 Federal Tax Brackets
+        const federalBrackets2024 = [
+            { min: 0, max: 11600, rate: 0.10 },
+            { min: 11600, max: 47150, rate: 0.12 },
+            { min: 47150, max: 100525, rate: 0.22 },
+            { min: 100525, max: 191950, rate: 0.24 },
+            { min: 191950, max: 243725, rate: 0.32 },
+            { min: 243725, max: 609350, rate: 0.35 },
+            { min: 609350, max: Infinity, rate: 0.37 }
+        ];
+
+        // State: onboarding
+        const onboardingOverlay = document.getElementById('onboardingOverlay');
+        const onboardingCTA = document.getElementById('onboardingCTA');
+        const infoBtn = document.getElementById('infoBtn');
+
+        // Restore onboarding state
+        if (localStorage.getItem('tax-estimator-visited')) {
+            onboardingOverlay.classList.add('hidden');
+        }
+
+        onboardingCTA.addEventListener('click', () => {
+            localStorage.setItem('tax-estimator-visited', 'true');
+            onboardingOverlay.classList.add('hidden');
+        });
+
+        infoBtn.addEventListener('click', () => {
+            onboardingOverlay.classList.remove('hidden');
+        });
+
+        // Income Type Toggle
+        const incomeTypeButtons = document.querySelectorAll('.toggle-btn');
+        let incomeType = 'monthly';
+
+        incomeTypeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                incomeTypeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                incomeType = btn.dataset.type;
+                calculate();
+            });
+        });
+
+        // Input handlers
+        const grossIncomeInput = document.getElementById('grossIncome');
+        const expensesInput = document.getElementById('expenses');
+        const stateSelect = document.getElementById('stateSelect');
+        const stateRateInput = document.getElementById('stateRate');
+
+        grossIncomeInput.addEventListener('input', calculate);
+        expensesInput.addEventListener('input', calculate);
+        stateSelect.addEventListener('change', (e) => {
+            if (e.target.value !== 'flat') {
+                stateRateInput.value = e.target.value;
+            }
+            calculate();
+        });
+        stateRateInput.addEventListener('input', calculate);
+
+        // Calculate function
+        function calculate() {
+            const grossIncome = parseFloat(grossIncomeInput.value) || 0;
+            const incomeAnnual = incomeType === 'monthly' ? grossIncome * 12 : grossIncome;
+            const expenses = parseFloat(expensesInput.value) || 0;
+            const stateRate = parseFloat(stateRateInput.value) || 0;
+
+            // Taxable income
+            const taxableIncome = Math.max(0, incomeAnnual - expenses);
+
+            // Federal income tax
+            const federalTax = calculateFederalTax(taxableIncome);
+
+            // Self-employment tax (92.35% of net * 15.3%)
+            const seIncome = taxableIncome * 0.9235;
+            const seTax = seIncome * 0.153;
+
+            // State income tax
+            const stateTax = taxableIncome * (stateRate / 100);
+
+            // Total tax
+            const totalTax = federalTax + seTax + stateTax;
+
+            // Effective rate
+            const effectiveRate = incomeAnnual > 0 ? ((totalTax / incomeAnnual) * 100).toFixed(2) : 0;
+
+            // Quarterly payment
+            const quarterlyPayment = totalTax / 4;
+
+            // Update UI
+            updateSummary(incomeAnnual, expenses, taxableIncome, federalTax, seTax, stateTax, totalTax, effectiveRate);
+            updateSchedule(quarterlyPayment);
+        }
+
+        function calculateFederalTax(income) {
+            let tax = 0;
+            for (const bracket of federalBrackets2024) {
+                if (income <= bracket.min) break;
+                const taxableInBracket = Math.min(income, bracket.max) - bracket.min;
+                tax += taxableInBracket * bracket.rate;
+            }
+            return tax;
+        }
+
+        function formatCurrency(value) {
+            return Math.round(value).toLocaleString('en-US');
+        }
+
+        function updateSummary(gross, expenses, taxable, federal, se, state, total, effectiveRate) {
+            document.getElementById('summaryGross').textContent = formatCurrency(gross);
+            document.getElementById('summaryExpenses').textContent = formatCurrency(expenses);
+            document.getElementById('summaryTaxable').textContent = formatCurrency(taxable);
+            document.getElementById('summaryFederal').textContent = formatCurrency(federal);
+            document.getElementById('summarySE').textContent = formatCurrency(se);
+            document.getElementById('summaryState').textContent = formatCurrency(state);
+            document.getElementById('summaryTotal').textContent = formatCurrency(total);
+            document.getElementById('effectiveRate').textContent = effectiveRate;
+        }
+
+        function updateSchedule(quarterlyPayment) {
+            const payments = document.querySelectorAll('.quarter-payment');
+            payments.forEach(payment => {
+                payment.textContent = formatCurrency(quarterlyPayment);
+            });
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+
+        // Initialize
+        calculate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "name": "1099 Tax Estimator",
+  "short_name": "1099Tax",
+  "description": "Quarterly tax estimator for freelancers and 1099 contractors. Calculate federal, self-employment, and state taxes instantly. Privacy-first: everything calculated on your device.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0d1117",
+  "background_color": "#0d1117",
+  "orientation": "portrait-primary",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1117'/%3E%3Crect width='192' height='192' fill='%230d1117' rx='45'/%3E%3Ctext x='96' y='120' font-size='100' font-weight='bold' text-anchor='middle' fill='%23c4a882' font-family='Cormorant Garamond, serif'%3E$%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230d1117'/%3E%3Crect width='512' height='512' fill='%230d1117' rx='120'/%3E%3Ctext x='256' y='320' font-size='280' font-weight='bold' text-anchor='middle' fill='%23c4a882' font-family='Cormorant Garamond, serif'%3E$%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'%3E%3Crect width='540' height='720' fill='%230d1117'/%3E%3Ctext x='270' y='360' font-size='100' text-anchor='middle' fill='%23c4a882'%3E1099 Tax Estimator%3C/text%3E%3C/svg%3E",
+      "sizes": "540x720",
+      "type": "image/svg+xml",
+      "form_factor": "narrow"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Calculate Tax",
+      "short_name": "Calculate",
+      "description": "Quick access to tax calculation",
+      "url": "./index.html?mode=calculate",
+      "icons": [
+        {
+          "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1117'/%3E%3Ctext x='96' y='120' font-size='100' font-weight='bold' text-anchor='middle' fill='%23c4a882'%3E$%3C/text%3E%3C/svg%3E",
+          "sizes": "192x192",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false,
+  "share_target": {
+    "action": "/index.html",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text"
+    }
+  }
+}
